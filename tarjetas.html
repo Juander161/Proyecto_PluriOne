@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BancoDigital — Administración de tarjetas de débito y crédito.">
+  <title>Mis Tarjetas | BancoDigital</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <style>
+    /* Card visual (simulates physical card) */
+    .card-visual {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1.586;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      user-select: none;
+    }
+    .card-visual.debit  { background: linear-gradient(135deg, #0F1C35 0%, #1a3a6b 100%); }
+    .card-visual.credit { background: linear-gradient(135deg, #1C2B4A 0%, #0d1a30 100%); }
+    .card-visual.blocked { filter: grayscale(0.7) opacity(0.75); }
+
+    .card-visual-chip {
+      width: 34px; height: 26px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .card-visual-number {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.85);
+      margin: 0;
+    }
+    .card-visual-network {
+      position: absolute; right: 18px; top: 16px;
+      font-size: 11px; font-weight: 700;
+      color: rgba(255,255,255,0.55); letter-spacing: 1px;
+    }
+    .card-visual-label {
+      font-size: 10px; color: rgba(255,255,255,0.45);
+      text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px;
+    }
+    .card-visual-value {
+      font-size: 12px; color: rgba(255,255,255,0.85);
+      font-weight: 500; letter-spacing: 0.05em;
+    }
+    .card-visual-badge {
+      position: absolute; top: 14px; left: 16px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .card-visual-status {
+      font-size: 10px; padding: 2px 8px; border-radius: 99px;
+      font-weight: 600; letter-spacing: 0.05em;
+    }
+    .status-active  { background:rgba(26,122,60,0.4); color:#6ee7a1; border:1px solid rgba(26,122,60,0.5); }
+    .status-blocked { background:rgba(185,28,28,0.4); color:#fca5a5; border:1px solid rgba(185,28,28,0.5); }
+
+    /* Info rows */
+    .info-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:var(--space-sm); margin-bottom:var(--space-md); }
+    .info-tile { background:var(--color-surface-2); border:1px solid var(--color-border-light); border-radius:var(--radius-md); padding:10px var(--space-md); }
+    .info-tile-label { font-size:var(--font-small); color:var(--color-text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:3px; }
+    .info-tile-value { font-size:var(--font-caption); font-weight:var(--weight-semibold); font-family:var(--font-mono); color:var(--color-text-primary); }
+
+    /* Limit bar */
+    .limit-bar { height:6px; background:var(--color-surface-3); border-radius:99px; overflow:hidden; margin:6px 0; }
+    .limit-fill { height:100%; border-radius:99px; background:var(--color-primary); transition:width 0.6s ease; }
+
+    /* Tab nav */
+    .card-tabs { display:flex; border-bottom:1px solid var(--color-divider); margin-bottom:var(--space-lg); gap:0; }
+    .card-tab {
+      padding:10px var(--space-lg); font-size:var(--font-caption); font-weight:var(--weight-medium);
+      color:var(--color-text-secondary); cursor:pointer; border:none; background:none;
+      border-bottom:2px solid transparent; transition:all var(--transition-fast);
+      font-family:var(--font-family);
+    }
+    .card-tab:hover { color:var(--color-primary); }
+    .card-tab.active { color:var(--color-primary); border-bottom-color:var(--color-primary); font-weight:var(--weight-semibold); }
+    .card-tab-panel { display:none; }
+    .card-tab-panel.active { display:block; animation:slideUp 200ms ease; }
+
+    /* Card selector */
+    .card-selector { display:flex; flex-direction:column; gap:var(--space-sm); margin-bottom:var(--space-xl); }
+    .card-sel-item {
+      display:flex; align-items:center; gap:var(--space-md);
+      padding:12px var(--space-md);
+      border:1px solid var(--color-border-light); border-radius:var(--radius-lg);
+      cursor:pointer; background:var(--color-surface);
+      transition:all var(--transition-fast);
+    }
+    .card-sel-item:hover { border-color:var(--color-primary-light); box-shadow:var(--shadow-sm); }
+    .card-sel-item.active { border-color:var(--color-primary); background:var(--color-primary-subtle); }
+    .card-sel-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    .card-sel-debit  { background:var(--color-primary); }
+    .card-sel-credit { background:var(--color-secondary); }
+    .card-sel-blocked{ background:var(--color-text-muted); }
+
+    .contrast-row { display:flex; align-items:center; justify-content:space-between; padding:8px var(--space-sm); color:rgba(255,255,255,0.55); font-size:var(--font-caption); border-radius:var(--radius-md); }
+
+    /* Modal confirm block */
+    #block-confirm { display:none; }
+    #block-confirm.visible { display:block; }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">BD</div>
+      <span class="sidebar-logo-name">BancoDigital</span>
+    </div>
+    <div class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Inicio</a>
+      <a href="historial.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>Historial</a>
+      <a href="transferencias.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>Transferencias</a>
+      <a href="tarjetas.html" class="nav-item active" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>Tarjetas</a>
+      <a href="pagos.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Pagos</a>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="contrast-row"><span>Alto contraste</span><label class="toggle-switch"><input type="checkbox" id="contrast-toggle" role="switch"><span class="toggle-slider"></span></label></div>
+      <a href="#" class="nav-item" data-action="logout" style="margin-top:4px;"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>Cerrar sesión</a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Abrir menú"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <nav class="page-breadcrumb"><a href="dashboard.html">BancoDigital</a><span>›</span><span aria-current="page">Tarjetas</span></nav>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip"><div class="avatar" id="user-avatar">CR</div><span class="user-chip-name" id="user-name">Carlos R.</span></div>
+      </div>
+    </header>
+
+    <main class="page" tabindex="-1">
+      <div class="page-header"><h1 class="page-title">Mis tarjetas</h1></div>
+
+      <div style="display:grid;grid-template-columns:260px 1fr;gap:var(--space-xl);align-items:start;" id="cards-layout">
+
+        <!-- Left: Card selector -->
+        <div>
+          <p style="font-size:var(--font-small);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-text-muted);margin-bottom:var(--space-sm);">Seleccionar tarjeta</p>
+          <div class="card-selector" id="card-selector" role="listbox" aria-label="Mis tarjetas"></div>
+        </div>
+
+        <!-- Right: Card detail -->
+        <div id="card-detail">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav" aria-label="Navegación inferior">
+  <ul class="bottom-nav-list">
+    <li><a href="dashboard.html" class="bottom-nav-item"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></a></li>
+    <li><a href="historial.html" class="bottom-nav-item"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Historial</span></a></li>
+    <li><a href="tarjetas.html" class="bottom-nav-item active" aria-current="page"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>Tarjetas</span></a></li>
+    <li><a href="pagos.html" class="bottom-nav-item"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Pagos</span></a></li>
+  </ul>
+</nav>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function(){
+  const session = AUTH.requireAuth();
+  if(!session) return;
+  renderUserInfo(session);
+
+  const cards   = MOCK_CARDS[session.userId] || [];
+  const userAcc = MOCK_ACCOUNTS[session.userId] || [];
+  let current   = cards[0];
+
+  /* ── Card selector list ─── */
+  const selectorEl = document.getElementById('card-selector');
+  function renderSelector(){
+    selectorEl.innerHTML='';
+    cards.forEach(c=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='card-sel-item'+(c.id===current?.id?' active':'');
+      btn.setAttribute('role','option');
+      btn.setAttribute('aria-selected',c.id===current?.id?'true':'false');
+      const dotClass = c.status==='blocked'?'card-sel-blocked': c.type==='credit'?'card-sel-credit':'card-sel-debit';
+      btn.innerHTML=`
+        <div class="card-sel-dot ${dotClass}"></div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:var(--font-caption);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.label}</div>
+          <div style="font-size:var(--font-small);color:var(--color-text-muted);font-family:var(--font-mono);">${c.number}</div>
+        </div>
+        ${c.status==='blocked'?'<span class="badge badge-error" style="font-size:10px;">Bloqueada</span>':'<span class="badge badge-success" style="font-size:10px;">Activa</span>'}
+      `;
+      btn.addEventListener('click',()=>{ current=c; renderSelector(); renderDetail(); });
+      selectorEl.appendChild(btn);
+    });
+  }
+
+  /* ── Card detail panel ─── */
+  function renderDetail(){
+    const el=document.getElementById('card-detail');
+    const c=current;
+    if(!c){ el.innerHTML=''; return; }
+
+    const isCredit=c.type==='credit';
+    const isBlocked=c.status==='blocked';
+    const acc=userAcc.find(a=>a.id===c.accountId);
+
+    // Transactions for this card's account
+    const txs=(MOCK_TRANSACTIONS[c.accountId]||[]).slice(0,5);
+
+    // Credit usage %
+    const usePct = isCredit ? Math.round((c.balance/c.creditLimit)*100) : Math.round(((c.usedToday||0)/c.dailyLimit)*100);
+
+    el.innerHTML=`
+      <div>
+        <!-- Visual card -->
+        <div style="margin-bottom:var(--space-xl);">
+          <div class="card-visual ${c.type}${isBlocked?' blocked':''}">
+            <div>
+              <div class="card-visual-network">${c.network}</div>
+              <div class="card-visual-chip"></div>
+            </div>
+            <div>
+              <div class="card-visual-number">${c.number}</div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;">
+                <div>
+                  <div class="card-visual-label">Titular</div>
+                  <div class="card-visual-value">${c.holder}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="card-visual-label">Vence</div>
+                  <div class="card-visual-value">${c.expires}</div>
+                </div>
+              </div>
+            </div>
+            ${isBlocked?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);border-radius:12px;"><span style="color:#fca5a5;font-weight:700;font-size:13px;letter-spacing:0.1em;">TARJETA BLOQUEADA</span></div>':''}
+          </div>
+        </div>
+
+        <!-- Status + actions -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-lg);flex-wrap:wrap;gap:var(--space-sm);">
+          <div>
+            <h2 style="font-size:var(--font-h3);font-weight:700;">${c.label}</h2>
+            <div style="font-size:var(--font-caption);color:var(--color-text-secondary);">${c.network} · ${c.number}</div>
+          </div>
+          <div style="display:flex;gap:var(--space-sm);">
+            <button class="btn btn-outline btn-sm" id="btn-toggle-block">
+              ${isBlocked ? 'Desbloquear tarjeta' : 'Bloquear tarjeta'}
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="showToast('PIN temporal disponible en sucursal','info');">Cambiar PIN</button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="card-tabs" role="tablist">
+          <button class="card-tab active" data-tab="info" role="tab" aria-selected="true">Información</button>
+          <button class="card-tab" data-tab="txs" role="tab" aria-selected="false">Últimos movimientos</button>
+          ${isBlocked?'':''}
+        </div>
+
+        <!-- Tab: Info -->
+        <div class="card-tab-panel active" id="tab-info">
+          <div class="info-grid">
+            ${isCredit ? `
+            <div class="info-tile">
+              <div class="info-tile-label">Saldo pendiente</div>
+              <div class="info-tile-value">${fmtCurrency(c.balance)}</div>
+            </div>
+            <div class="info-tile">
+              <div class="info-tile-label">Crédito disponible</div>
+              <div class="info-tile-value">${fmtCurrency(c.available)}</div>
+            </div>
+            <div class="info-tile">
+              <div class="info-tile-label">Límite de crédito</div>
+              <div class="info-tile-value">${fmtCurrency(c.creditLimit)}</div>
+            </div>
+            <div class="info-tile">
+              <div class="info-tile-label">Pago mínimo</div>
+              <div class="info-tile-value">${fmtCurrency(c.minPayment)}</div>
+            </div>
+            ` : `
+            <div class="info-tile">
+              <div class="info-tile-label">Límite diario compras</div>
+              <div class="info-tile-value">${fmtCurrency(c.dailyLimit)}</div>
+            </div>
+            <div class="info-tile">
+              <div class="info-tile-label">Limite diario ATM</div>
+              <div class="info-tile-value">${fmtCurrency(c.atmLimit)}</div>
+            </div>
+            <div class="info-tile">
+              <div class="info-tile-label">Usado hoy (compras)</div>
+              <div class="info-tile-value">${fmtCurrency(c.usedToday||0)}</div>
+            </div>
+            <div class="info-tile">
+              <div class="info-tile-label">Usado hoy (ATM)</div>
+              <div class="info-tile-value">${fmtCurrency(c.usedAtm||0)}</div>
+            </div>
+            `}
+          </div>
+
+          ${isCredit ? `
+          <div class="card" style="margin-top:0;">
+            <div style="display:flex;justify-content:space-between;font-size:var(--font-caption);margin-bottom:4px;">
+              <span style="color:var(--color-text-secondary);">Uso del crédito</span>
+              <span style="font-weight:600;">${usePct}%</span>
+            </div>
+            <div class="limit-bar"><div class="limit-fill" style="width:${usePct}%;background:${usePct>80?'var(--color-error)':usePct>50?'var(--color-warning)':'var(--color-primary)'};"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:var(--font-small);color:var(--color-text-muted);margin-top:4px;">
+              <span>Saldo: ${fmtCurrency(c.balance)}</span><span>Límite: ${fmtCurrency(c.creditLimit)}</span>
+            </div>
+          </div>
+          <div class="info-box" style="margin-top:var(--space-md);">
+            Fecha de corte: día <strong>${c.cutDate}</strong> de cada mes. Fecha límite de pago: día <strong>${c.payDate}</strong>.
+            Pago total para evitar intereses: <strong>${fmtCurrency(c.totalPayment)}</strong>
+          </div>
+          ` : acc ? `
+          <div class="info-box" style="margin-top:0;">
+            Vinculada a: <strong>${acc.label} ${acc.number}</strong><br>
+            Saldo disponible en cuenta: <strong>${fmtCurrency(acc.available||acc.balance)}</strong>
+          </div>
+          ` : ''}
+        </div>
+
+        <!-- Tab: Transactions -->
+        <div class="card-tab-panel" id="tab-txs">
+          <div style="background:var(--color-surface);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);overflow:hidden;">
+            ${txs.length===0?'<p style="padding:var(--space-lg);color:var(--color-text-muted);font-size:var(--font-caption);">Sin movimientos recientes.</p>':
+            txs.map(tx=>`
+              <div class="transaction-item">
+                <div class="tx-type-dot ${tx.type}"></div>
+                <div class="transaction-info">
+                  <div class="transaction-desc">${tx.desc}</div>
+                  <div class="transaction-meta"><span>${fmtDate(tx.date)}</span><span>·</span><span>${(CATEGORIES[tx.category]?.label)||'Otro'}</span></div>
+                </div>
+                <div class="transaction-amount ${tx.type==='credit'?'amount-positive':'amount-negative'}">${tx.type==='credit'?'+':'−'} ${fmtCurrency(tx.amount)}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="margin-top:var(--space-md);">
+            <a href="historial.html" class="btn btn-ghost btn-sm">Ver historial completo →</a>
+          </div>
+        </div>
+
+        <!-- Block confirm section -->
+        <div id="block-confirm" class="card" style="margin-top:var(--space-lg);border-color:${isBlocked?'var(--color-success-border)':'var(--color-error-border)'};background:${isBlocked?'var(--color-success-bg)':'var(--color-error-bg)'};">
+          <p style="font-size:var(--font-caption);font-weight:600;margin-bottom:4px;">${isBlocked?'¿Desbloquear esta tarjeta?':'¿Bloquear esta tarjeta?'}</p>
+          <p style="font-size:var(--font-caption);color:var(--color-text-secondary);margin-bottom:var(--space-md);">
+            ${isBlocked?'Al desbloquear, la tarjeta volverá a estar habilitada para pagos y retiros.':'Al bloquear, la tarjeta no podrá usarse para pagos ni retiros hasta que la desbloquee.'}
+          </p>
+          <div style="display:flex;gap:var(--space-sm);">
+            <button class="btn btn-outline btn-sm" id="btn-cancel-block">Cancelar</button>
+            <button class="btn ${isBlocked?'btn-primary':'btn-danger'} btn-sm" id="btn-confirm-block">
+              ${isBlocked?'Sí, desbloquear':'Sí, bloquear'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    /* Tab switching */
+    el.querySelectorAll('.card-tab').forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        el.querySelectorAll('.card-tab').forEach(t=>{ t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+        el.querySelectorAll('.card-tab-panel').forEach(p=>p.classList.remove('active'));
+        tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+        el.querySelector('#tab-'+tab.dataset.tab)?.classList.add('active');
+      });
+    });
+
+    /* Block/Unblock toggle */
+    const toggleBtn   = el.querySelector('#btn-toggle-block');
+    const blockPanel  = el.querySelector('#block-confirm');
+    const cancelBlock = el.querySelector('#btn-cancel-block');
+    const confirmBlock= el.querySelector('#btn-confirm-block');
+
+    toggleBtn?.addEventListener('click',()=>{ blockPanel.classList.add('visible'); toggleBtn.disabled=true; });
+    cancelBlock?.addEventListener('click',()=>{ blockPanel.classList.remove('visible'); toggleBtn.disabled=false; });
+    confirmBlock?.addEventListener('click',()=>{
+      c.status = c.status==='blocked'?'active':'blocked';
+      showToast(c.status==='blocked'?'Tarjeta bloqueada correctamente':'Tarjeta desbloqueada correctamente', c.status==='blocked'?'warning':'success');
+      renderSelector();
+      renderDetail();
+    });
+  }
+
+  renderSelector();
+  renderDetail();
+
+  /* Responsive: stack on mobile */
+  function checkLayout(){
+    const lay=document.getElementById('cards-layout');
+    if(window.innerWidth<768) lay.style.gridTemplateColumns='1fr';
+    else lay.style.gridTemplateColumns='260px 1fr';
+  }
+  checkLayout();
+  window.addEventListener('resize',checkLayout);
+})();
+</script>
+</body>
+</html>
