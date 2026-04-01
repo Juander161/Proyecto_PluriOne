@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BancoDigital — Accede a tu banca en línea de forma segura.">
+  <title>Iniciar Sesión | BancoDigital</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <style>
+    /* Login-specific */
+    .login-logo { display:flex; align-items:center; gap:10px; margin-bottom:var(--space-xxl); }
+    .login-logo-mark {
+      width:36px; height:36px; background:var(--color-primary);
+      border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:14px; color:#fff; letter-spacing:-0.5px;
+    }
+    .login-logo-name { font-size:17px; font-weight:700; color:var(--color-secondary); letter-spacing:-0.3px; }
+
+    .login-heading { font-size:var(--font-h2); font-weight:700; margin-bottom:4px; }
+    .login-sub     { font-size:var(--font-caption); color:var(--color-text-secondary); margin-bottom:var(--space-xl); }
+
+    #login-error-banner {
+      display:none; align-items:flex-start; gap:8px;
+      background:var(--color-error-bg); border:1px solid var(--color-error-border); border-left:3px solid var(--color-error);
+      border-radius:var(--radius-sm);
+      padding:10px var(--space-md); margin-bottom:var(--space-md);
+      font-size:var(--font-caption); color:var(--color-error);
+    }
+    #login-error-banner.show { display:flex; }
+
+    .demo-hint {
+      background:var(--color-info-bg); border:1px solid #BFD9F7; border-radius:var(--radius-sm);
+      padding:10px var(--space-md); font-size:var(--font-caption); color:var(--color-info);
+      margin-top:var(--space-lg);
+    }
+
+    .show-pass-btn {
+      background:none; border:none; cursor:pointer;
+      color:var(--color-text-muted); display:flex; align-items:center;
+      padding:2px; border-radius:var(--radius-xs);
+    }
+    .show-pass-btn:hover { color:var(--color-text-secondary); }
+    .show-pass-btn svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+
+    .checkbox-row {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:var(--space-lg); font-size:var(--font-caption);
+    }
+    .checkbox-label { display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--color-text-secondary); }
+    .checkbox-label input { accent-color:var(--color-primary); cursor:pointer; }
+
+    /* Hero */
+    .hero-feature { display:flex; align-items:flex-start; gap:12px; margin-bottom:var(--space-lg); }
+    .hero-feature-icon {
+      width:36px; height:36px; border-radius:var(--radius-sm);
+      background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .hero-feature-icon svg { width:16px; height:16px; stroke:#fff; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+    .hero-feature-title { font-size:14px; font-weight:600; color:#fff; margin-bottom:2px; }
+    .hero-feature-desc  { font-size:12px; color:rgba(255,255,255,0.6); line-height:1.5; }
+
+    .hero-divider { border:none; border-top:1px solid rgba(255,255,255,0.08); margin:var(--space-xl) 0; }
+
+    .hero-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-md); }
+    .hero-stat { text-align:center; }
+    .hero-stat-value { font-size:20px; font-weight:700; color:#fff; }
+    .hero-stat-label { font-size:11px; color:rgba(255,255,255,0.55); margin-top:2px; }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<main class="login-shell" id="login-page">
+
+  <!-- Form Panel -->
+  <div class="login-panel">
+    <div class="login-form-wrap" style="animation:slideUp 250ms ease both;">
+
+      <div class="login-logo">
+        <div class="login-logo-mark">BD</div>
+        <span class="login-logo-name">BancoDigital</span>
+      </div>
+
+      <h1 class="login-heading">Iniciar sesión</h1>
+      <p class="login-sub">Accede de forma segura a tu banca en línea</p>
+
+      <div id="login-error-banner" role="alert" aria-live="assertive">
+        <svg aria-hidden="true" style="width:16px;height:16px;stroke:var(--color-error);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="login-error-msg">Credenciales incorrectas.</span>
+      </div>
+
+      <form id="login-form" novalidate autocomplete="on">
+
+        <div class="form-group" id="group-email">
+          <label class="form-label" for="email">Usuario / Correo electrónico</label>
+          <div class="input-wrapper has-icon-left">
+            <span class="input-icon input-icon-left">
+              <svg aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </span>
+            <input class="form-control" type="email" id="email" name="email"
+              placeholder="usuario@banco.com"
+              autocomplete="username email"
+              required aria-required="true"
+              aria-describedby="email-error">
+          </div>
+          <span class="form-error" id="email-error" role="alert"></span>
+        </div>
+
+        <div class="form-group" id="group-password">
+          <label class="form-label" for="password">Contraseña</label>
+          <div class="input-wrapper has-icon-left has-icon-right">
+            <span class="input-icon input-icon-left">
+              <svg aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input class="form-control" type="password" id="password" name="password"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required aria-required="true"
+              aria-describedby="password-error">
+            <button type="button" class="input-icon input-icon-right show-pass-btn"
+              id="show-pass" aria-label="Mostrar contraseña" aria-pressed="false">
+              <svg id="eye-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="form-error" id="password-error" role="alert"></span>
+        </div>
+
+        <div class="checkbox-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="remember-me" name="remember">
+            Recordar cuenta
+          </label>
+          <a href="#" style="font-size:var(--font-caption);"
+            onclick="showToast('Restablecimiento de contraseña no disponible en este prototipo','info');return false;">
+            ¿Olvidó su contraseña?
+          </a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">
+          Ingresar
+        </button>
+
+        <div class="demo-hint" role="note">
+          <strong>Acceso de demostración:</strong> usuario@banco.com / Admin123
+        </div>
+
+      </form>
+
+      <p style="margin-top:var(--space-xl);font-size:var(--font-small);color:var(--color-text-muted);text-align:center;">
+        Entorno de prueba — Sin datos reales · WCAG 2.1 AA
+      </p>
+    </div>
+  </div>
+
+  <!-- Hero Panel -->
+  <div class="login-hero" role="presentation" aria-hidden="true">
+    <div class="login-hero-pattern"></div>
+    <div style="position:relative;z-index:1;max-width:440px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.5);margin-bottom:var(--space-sm);">Banca Personal en Línea</div>
+      <h2 style="font-size:clamp(26px,3.5vw,36px);font-weight:700;line-height:1.25;color:#fff;margin-bottom:var(--space-lg);letter-spacing:-0.5px;">
+        Gestione sus finanzas con total seguridad
+      </h2>
+      <p style="font-size:14px;color:rgba(255,255,255,0.6);line-height:1.7;margin-bottom:var(--space-xl);">
+        Consulte saldos, realice transferencias y administre sus cuentas desde cualquier dispositivo.
+      </p>
+
+      <div class="hero-feature">
+        <div class="hero-feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+        </div>
+        <div>
+          <div class="hero-feature-title">Consulta de cuentas</div>
+          <div class="hero-feature-desc">Acceda a sus saldos, movimientos y estados de cuenta en tiempo real.</div>
+        </div>
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-icon">
+          <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </div>
+        <div>
+          <div class="hero-feature-title">Transferencias inmediatas</div>
+          <div class="hero-feature-desc">Envíe dinero a cualquier cuenta nacional de forma rápida y segura.</div>
+        </div>
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="hero-feature-title">Seguridad garantizada</div>
+          <div class="hero-feature-desc">Sesión protegida con cifrado y tiempo de expiración automático.</div>
+        </div>
+      </div>
+
+      <hr class="hero-divider">
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value">99%</div>
+          <div class="hero-stat-label">Disponibilidad</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">NPS 50</div>
+          <div class="hero-stat-label">Satisfacción</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">WCAG</div>
+          <div class="hero-stat-label">2.1 Nivel AA</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function(){
+  if (AUTH.getSession()) window.location.href = 'dashboard.html';
+
+  const form        = document.getElementById('login-form');
+  const emailEl     = document.getElementById('email');
+  const passEl      = document.getElementById('password');
+  const loginBtn    = document.getElementById('login-btn');
+  const errorBanner = document.getElementById('login-error-banner');
+  const errorMsg    = document.getElementById('login-error-msg');
+  const showPassBtn = document.getElementById('show-pass');
+  const eyeIcon     = document.getElementById('eye-icon');
+
+  // Show/hide password
+  showPassBtn.addEventListener('click', () => {
+    const show = passEl.type === 'password';
+    passEl.type = show ? 'text' : 'password';
+    eyeIcon.innerHTML = show
+      ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    showPassBtn.setAttribute('aria-pressed', show);
+    showPassBtn.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  });
+
+  function validateField(input, groupId, msg) {
+    const group = document.getElementById(groupId);
+    const errEl = group.querySelector('.form-error');
+    if (!input.value.trim()) {
+      group.classList.add('has-error');
+      errEl.textContent = msg;
+      input.setAttribute('aria-invalid', 'true');
+      return false;
+    }
+    group.classList.remove('has-error');
+    errEl.textContent = '';
+    input.removeAttribute('aria-invalid');
+    return true;
+  }
+
+  emailEl.addEventListener('blur', () => validateField(emailEl, 'group-email', 'Ingrese su correo electrónico'));
+  passEl .addEventListener('blur', () => validateField(passEl,  'group-password', 'Ingrese su contraseña'));
+
+  [emailEl, passEl].forEach(el => {
+    el.addEventListener('input', () => {
+      errorBanner.classList.remove('show');
+      const g = el.closest('.form-group');
+      if (g) { g.classList.remove('has-error'); el.removeAttribute('aria-invalid'); }
+    });
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const emailOk = validateField(emailEl, 'group-email', 'Ingrese su correo electrónico');
+    const passOk  = validateField(passEl,  'group-password', 'Ingrese su contraseña');
+    if (!emailOk || !passOk) return;
+
+    loginBtn.classList.add('loading');
+    loginBtn.disabled = true;
+
+    setTimeout(() => {
+      const result = AUTH.login(emailEl.value.trim(), passEl.value);
+      if (result.ok) {
+        showToast('Autenticación exitosa. Redirigiendo…', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 700);
+      } else {
+        loginBtn.classList.remove('loading');
+        loginBtn.disabled = false;
+        errorMsg.textContent = result.error;
+        errorBanner.classList.add('show');
+        passEl.value = '';
+        passEl.focus();
+      }
+    }, 900);
+  });
+})();
+</script>
+</body>
+</html>
