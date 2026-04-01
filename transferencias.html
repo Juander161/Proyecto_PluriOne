@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BancoDigital — Realice transferencias entre cuentas de forma segura.">
+  <title>Transferencias | BancoDigital</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <style>
+    .step-item { flex-direction:column; align-items:center; gap:4px; }
+    .stepper    { align-items:flex-start; }
+    .step-line  { position:relative; top:16px; align-self:flex-start; }
+
+    .amount-input {
+      font-size:26px; font-weight:700;
+      text-align:center; padding:10px 40px;
+      letter-spacing:-0.5px;
+      font-family:var(--font-mono);
+    }
+    .amount-prefix {
+      position:absolute; left:12px; top:50%; transform:translateY(-50%);
+      font-size:15px; font-weight:600; color:var(--color-text-secondary); pointer-events:none;
+    }
+
+    .conf-box {
+      background:var(--color-surface-2);
+      border:1px solid var(--color-border-light);
+      border-radius:var(--radius-lg);
+      padding:var(--space-md);
+      margin-bottom:var(--space-lg);
+    }
+
+    .contrast-row { display:flex; align-items:center; justify-content:space-between; padding:8px var(--space-sm); color:rgba(255,255,255,0.55); font-size:var(--font-caption); border-radius:var(--radius-md); }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">BD</div>
+      <span class="sidebar-logo-name">BancoDigital</span>
+    </div>
+    <div class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+        Inicio
+      </a>
+      <a href="historial.html" class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        Historial
+      </a>
+      <a href="transferencias.html" class="nav-item active" aria-current="page">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+        Transferencias
+      </a>
+      <a href="tarjetas.html" class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>Tarjetas
+      </a>
+      <a href="pagos.html" class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Pagos
+      </a>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="contrast-row">
+        <span>Alto contraste</span>
+        <label class="toggle-switch" aria-label="Alto contraste">
+          <input type="checkbox" id="contrast-toggle" role="switch">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <a href="#" class="nav-item" data-action="logout" style="margin-top:4px;">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+        Cerrar sesión
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <nav class="page-breadcrumb" aria-label="Ubicación">
+          <a href="dashboard.html">BancoDigital</a>
+          <span>›</span>
+          <span aria-current="page">Transferencias</span>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">CR</div>
+          <span class="user-chip-name" id="user-name">Carlos R.</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page" id="transfer-page" tabindex="-1">
+      <div class="page-header">
+        <h1 class="page-title">Nueva transferencia</h1>
+      </div>
+
+      <div class="transfer-wizard">
+
+        <!-- Stepper -->
+        <div class="stepper" role="list" aria-label="Progreso">
+          <div class="step-item active" role="listitem">
+            <div class="step-circle">1</div>
+            <span class="step-label">Datos</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" role="listitem">
+            <div class="step-circle">2</div>
+            <span class="step-label">Revisión</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" role="listitem">
+            <div class="step-circle">3</div>
+            <span class="step-label">Resultado</span>
+          </div>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="transfer-step card" id="step-1">
+          <h2 style="font-size:var(--font-h3);margin-bottom:var(--space-lg);">Datos de la operación</h2>
+
+          <form id="transfer-form" novalidate>
+            <div class="form-group" id="group-source-account">
+              <label class="form-label" for="source-account">Cuenta de origen</label>
+              <select class="form-control form-select" id="source-account"
+                required aria-required="true" aria-describedby="source-account-error"></select>
+              <span class="form-hint" id="available-balance"></span>
+              <span class="form-error" id="source-account-error" role="alert"></span>
+            </div>
+
+            <div class="form-group" id="group-recipient">
+              <label class="form-label" for="recipient">Destinatario</label>
+              <select class="form-control form-select" id="recipient"
+                required aria-required="true" aria-describedby="recipient-error"></select>
+              <span class="form-error" id="recipient-error" role="alert"></span>
+            </div>
+
+            <div class="form-group" id="group-amount">
+              <label class="form-label" for="amount">Monto (GTQ)</label>
+              <div class="input-wrapper has-icon-left">
+                <span class="input-icon input-icon-left amount-prefix">Q</span>
+                <input class="form-control amount-input" type="number"
+                  id="amount" placeholder="0.00"
+                  min="1" step="0.01"
+                  required aria-required="true"
+                  aria-describedby="amount-error amount-hint">
+              </div>
+              <span class="form-hint" id="amount-hint"></span>
+              <span class="form-error" id="amount-error" role="alert"></span>
+            </div>
+
+            <div class="form-group" id="group-concept">
+              <label class="form-label" for="concept">Concepto / Referencia</label>
+              <input class="form-control" type="text" id="concept"
+                placeholder="Ej: Pago de servicios, deuda"
+                maxlength="80" required aria-required="true"
+                aria-describedby="concept-error">
+              <span class="form-error" id="concept-error" role="alert"></span>
+            </div>
+          </form>
+
+          <div class="info-box" style="margin-bottom:var(--space-md);">
+            Las transferencias entre cuentas se procesan en tiempo real dentro del mismo banco. Para otros bancos, el proceso puede tardar hasta 1 día hábil.
+          </div>
+
+          <div style="display:flex;gap:var(--space-sm);margin-top:4px;">
+            <a href="dashboard.html" class="btn btn-outline" style="flex:1;">Cancelar</a>
+            <button class="btn btn-primary" id="btn-next-1" style="flex:2;">Continuar</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Confirmation -->
+        <div class="transfer-step" id="step-2" aria-live="polite">
+          <div class="card">
+            <h2 style="font-size:var(--font-h3);margin-bottom:4px;">Revise los datos</h2>
+            <p style="font-size:var(--font-caption);color:var(--color-text-secondary);margin-bottom:var(--space-lg);">
+              Verifique la información antes de confirmar. Esta operación no puede revertirse.
+            </p>
+
+            <div class="conf-box" role="region" aria-label="Resumen de la transferencia">
+              <div class="summary-row">
+                <span class="summary-label">Cuenta de origen</span>
+                <span class="summary-value" id="conf-origin">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Destinatario</span>
+                <span class="summary-value" id="conf-dest">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Monto</span>
+                <span class="summary-value" id="conf-amount" style="font-size:18px;font-weight:700;font-family:var(--font-mono);color:var(--color-primary);">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Concepto</span>
+                <span class="summary-value" id="conf-concept">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Fecha y hora</span>
+                <span class="summary-value" id="conf-date">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Número de referencia</span>
+                <span class="summary-value text-mono" id="conf-ref" style="font-size:var(--font-small);">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Saldo estimado tras operación</span>
+                <span class="summary-value text-mono" id="conf-balance">—</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:var(--space-sm);">
+              <button class="btn btn-outline" id="btn-back-2" style="flex:1;">← Editar</button>
+              <button class="btn btn-primary" id="btn-confirm" style="flex:2;">Confirmar transferencia</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Result -->
+        <div class="transfer-step" id="step-3" aria-live="assertive">
+
+          <!-- Loading -->
+          <div class="loading-overlay card" id="transfer-loading" style="flex-direction:column;align-items:center;justify-content:center;gap:var(--space-md);padding:60px;">
+            <div class="spinner" aria-label="Procesando…"></div>
+            <div style="text-align:center;">
+              <p style="font-weight:600;">Procesando operación</p>
+              <p style="font-size:var(--font-caption);color:var(--color-text-secondary);margin-top:4px;">Esto tardará unos segundos…</p>
+            </div>
+          </div>
+
+          <!-- Success -->
+          <div class="success-container card" id="transfer-success">
+            <div class="success-icon-wrap">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h2 style="font-size:var(--font-h2);font-weight:700;margin-bottom:6px;">Transferencia completada</h2>
+            <p style="color:var(--color-text-secondary);font-size:var(--font-caption);margin-bottom:var(--space-xl);">La operación se realizó correctamente.</p>
+            <div class="conf-box" style="text-align:left;margin-bottom:var(--space-xl);">
+              <div class="summary-row">
+                <span class="summary-label">Monto transferido</span>
+                <span class="summary-value text-mono" id="success-amount" style="color:var(--color-success);font-size:18px;font-weight:700;">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Enviado a</span>
+                <span class="summary-value" id="success-dest">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Referencia</span>
+                <span class="summary-value text-mono" id="success-ref" style="font-size:var(--font-small);">—</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:var(--space-sm);justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-outline" id="btn-new-transfer">Nueva transferencia</button>
+              <button class="btn btn-primary" id="btn-go-dashboard">Ir al inicio</button>
+            </div>
+          </div>
+
+          <!-- Error -->
+          <div class="error-container card" id="transfer-error">
+            <div class="error-icon-wrap">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </div>
+            <h2 style="font-size:var(--font-h2);font-weight:700;margin-bottom:6px;">Operación no procesada</h2>
+            <p style="color:var(--color-text-secondary);font-size:var(--font-caption);margin-bottom:var(--space-xl);">
+              Verifique sus fondos disponibles e intente nuevamente.
+            </p>
+            <button class="btn btn-primary" onclick="goToStep(1)">Reintentar</button>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav" aria-label="Navegación inferior">
+  <ul class="bottom-nav-list">
+    <li><a href="dashboard.html" class="bottom-nav-item"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></a></li>
+    <li><a href="historial.html" class="bottom-nav-item"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Historial</span></a></li>
+    <li><a href="transferencias.html" class="bottom-nav-item active" aria-current="page"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Transferir</span></a></li>
+    <li><a href="#" class="bottom-nav-item" onclick="showToast('Perfil próximamente','info');return false;"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Perfil</span></a></li>
+  </ul>
+</nav>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/transfers.js"></script>
+<script>
+(function(){
+  const session = AUTH.requireAuth();
+  if (session) renderUserInfo(session);
+})();
+</script>
+</body>
+</html>
