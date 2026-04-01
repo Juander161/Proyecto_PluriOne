@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BancoDigital — Pago de servicios.">
+  <title>Pago de Servicios | BancoDigital</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <style>
+    .biller-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:var(--space-sm); margin-bottom:var(--space-xl); }
+    .biller-card { background:var(--color-surface); border:1px solid var(--color-border-light); border-radius:var(--radius-lg); padding:var(--space-md); cursor:pointer; display:flex; flex-direction:column; gap:8px; transition:border-color var(--transition-fast),box-shadow var(--transition-fast); text-align:left; font-family:var(--font-family); width:100%; }
+    .biller-card:hover { border-color:var(--color-primary-light); box-shadow:var(--shadow-sm); }
+    .biller-card.selected { border-color:var(--color-primary); background:var(--color-primary-subtle); box-shadow:0 0 0 2px rgba(0,48,135,0.12); }
+    .biller-icon { width:36px; height:36px; border-radius:var(--radius-sm); background:var(--color-surface-3); display:flex; align-items:center; justify-content:center; }
+    .biller-icon svg { width:18px; height:18px; stroke:var(--color-primary); fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+    .biller-name { font-size:var(--font-caption); font-weight:var(--weight-semibold); color:var(--color-text-primary); }
+    .biller-cat  { font-size:var(--font-small); color:var(--color-text-muted); }
+    .pay-hist-row { display:flex; align-items:center; gap:var(--space-md); padding:11px var(--space-md); border-bottom:1px solid var(--color-divider); }
+    .pay-hist-row:last-child { border-bottom:none; }
+    .pay-step { display:none; }
+    .pay-step.active { display:block; animation:slideUp 200ms ease; }
+    .contrast-row { display:flex; align-items:center; justify-content:space-between; padding:8px var(--space-sm); color:rgba(255,255,255,0.55); font-size:var(--font-caption); border-radius:var(--radius-md); }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+<div class="app-shell">
+  <nav class="sidebar" id="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">BD</div>
+      <span class="sidebar-logo-name">BancoDigital</span>
+    </div>
+    <div class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Inicio</a>
+      <a href="historial.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>Historial</a>
+      <a href="transferencias.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>Transferencias</a>
+      <a href="tarjetas.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>Tarjetas</a>
+      <a href="pagos.html" class="nav-item active" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Pagos</a>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="contrast-row"><span>Alto contraste</span><label class="toggle-switch"><input type="checkbox" id="contrast-toggle" role="switch"><span class="toggle-slider"></span></label></div>
+      <a href="#" class="nav-item" data-action="logout" style="margin-top:4px;"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>Cerrar sesión</a>
+    </div>
+  </nav>
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Abrir menú"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <nav class="page-breadcrumb"><a href="dashboard.html">BancoDigital</a><span>›</span><span aria-current="page">Pagos</span></nav>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip"><div class="avatar" id="user-avatar">CR</div><span class="user-chip-name" id="user-name">Carlos R.</span></div>
+      </div>
+    </header>
+    <main class="page" tabindex="-1">
+      <div class="page-header"><h1 class="page-title">Pago de servicios</h1></div>
+      <div style="max-width:660px;margin:0 auto;">
+
+        <!-- Stepper -->
+        <div class="stepper" role="list" aria-label="Progreso" style="margin-bottom:var(--space-xl);">
+          <div class="step-item active" role="listitem" style="flex-direction:column;align-items:center;gap:4px;"><div class="step-circle">1</div><span class="step-label">Empresa</span></div>
+          <div class="step-line"></div>
+          <div class="step-item" role="listitem" style="flex-direction:column;align-items:center;gap:4px;"><div class="step-circle">2</div><span class="step-label">Datos</span></div>
+          <div class="step-line"></div>
+          <div class="step-item" role="listitem" style="flex-direction:column;align-items:center;gap:4px;"><div class="step-circle">3</div><span class="step-label">Confirmación</span></div>
+          <div class="step-line"></div>
+          <div class="step-item" role="listitem" style="flex-direction:column;align-items:center;gap:4px;"><div class="step-circle">4</div><span class="step-label">Resultado</span></div>
+        </div>
+
+        <!-- STEP 1: Select biller -->
+        <div id="s1" class="pay-step card active">
+          <h2 style="font-size:var(--font-h3);margin-bottom:4px;">Seleccione la empresa</h2>
+          <p style="font-size:var(--font-caption);color:var(--color-text-secondary);margin-bottom:var(--space-lg);">Elija un servicio de la lista para continuar con el pago.</p>
+          <div style="position:relative;margin-bottom:var(--space-md);">
+            <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--color-text-muted);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input type="search" id="biller-search" class="form-control" style="padding-left:32px;font-size:var(--font-caption);" placeholder="Buscar empresa…" aria-label="Buscar empresa">
+          </div>
+          <div class="biller-grid" id="biller-grid" role="listbox" aria-label="Empresas"></div>
+          <button class="btn btn-primary btn-block" id="btn-b1" disabled>Continuar</button>
+        </div>
+
+        <!-- STEP 2: Form -->
+        <div id="s2" class="pay-step card">
+          <h2 style="font-size:var(--font-h3);margin-bottom:4px;" id="s2-title">Datos del pago</h2>
+          <p style="font-size:var(--font-caption);color:var(--color-text-secondary);margin-bottom:var(--space-lg);" id="s2-desc"></p>
+          <form id="payment-form" novalidate>
+            <div class="form-group" id="grp-acc">
+              <label class="form-label" for="debit-account">Cuenta de débito</label>
+              <select class="form-control form-select" id="debit-account" required></select>
+              <span class="form-hint" id="acc-hint"></span>
+              <span class="form-error" id="acc-err" role="alert"></span>
+            </div>
+            <div id="dyn-fields"></div>
+            <div class="form-group" id="grp-amt">
+              <label class="form-label" for="pay-amount">Monto (GTQ)</label>
+              <div class="input-wrapper has-icon-left"><span class="input-icon input-icon-left" style="font-size:14px;font-weight:600;color:var(--color-text-secondary);">Q</span>
+              <input class="form-control" type="number" id="pay-amount" placeholder="0.00" min="1" step="0.01" required style="padding-left:26px;font-family:var(--font-mono);font-size:15px;"></div>
+              <span class="form-error" id="amt-err" role="alert"></span>
+            </div>
+          </form>
+          <div style="display:flex;gap:var(--space-sm);margin-top:4px;">
+            <button class="btn btn-outline" id="btn-s2-back" style="flex:1;">← Regresar</button>
+            <button class="btn btn-primary" id="btn-s2-next" style="flex:2;">Revisar pago</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Confirm -->
+        <div id="s3" class="pay-step card" aria-live="polite">
+          <h2 style="font-size:var(--font-h3);margin-bottom:4px;">Confirme el pago</h2>
+          <p style="font-size:var(--font-caption);color:var(--color-text-secondary);margin-bottom:var(--space-lg);">Verifique los datos antes de procesar. Esta operación no puede revertirse.</p>
+          <div style="background:var(--color-surface-2);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);padding:var(--space-md);margin-bottom:var(--space-lg);">
+            <div class="summary-row"><span class="summary-label">Empresa</span><span class="summary-value" id="cf-biller">—</span></div>
+            <div class="summary-row"><span class="summary-label">Cuenta</span><span class="summary-value" id="cf-acc">—</span></div>
+            <div class="summary-row"><span class="summary-label">Referencia / No. de cuenta</span><span class="summary-value text-mono" id="cf-field">—</span></div>
+            <div class="summary-row"><span class="summary-label">Monto</span><span class="summary-value text-mono" id="cf-amt" style="font-size:18px;font-weight:700;color:var(--color-primary);">—</span></div>
+            <div class="summary-row"><span class="summary-label">Fecha</span><span class="summary-value" id="cf-date">—</span></div>
+            <div class="summary-row"><span class="summary-label">Referencia de operación</span><span class="summary-value text-mono" id="cf-ref" style="font-size:var(--font-small);">—</span></div>
+          </div>
+          <div style="display:flex;gap:var(--space-sm);">
+            <button class="btn btn-outline" id="btn-s3-back" style="flex:1;">← Editar</button>
+            <button class="btn btn-primary" id="btn-s3-pay" style="flex:2;">Procesar pago</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Result -->
+        <div id="s4" class="pay-step card" aria-live="assertive">
+          <div id="pay-loading" style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-md);padding:60px 20px;text-align:center;">
+            <div class="spinner"></div>
+            <p style="font-weight:600;">Procesando pago…</p>
+          </div>
+          <div id="pay-success" style="display:none;text-align:center;padding:var(--space-xl);">
+            <div class="success-icon-wrap"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <h2 style="font-size:var(--font-h2);font-weight:700;margin-bottom:6px;">Pago procesado</h2>
+            <p style="color:var(--color-text-secondary);font-size:var(--font-caption);margin-bottom:var(--space-xl);">Su pago fue realizado correctamente.</p>
+            <div style="background:var(--color-surface-2);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);padding:var(--space-md);text-align:left;margin-bottom:var(--space-xl);">
+              <div class="summary-row"><span class="summary-label">Empresa</span><span class="summary-value" id="suc-biller">—</span></div>
+              <div class="summary-row"><span class="summary-label">Monto pagado</span><span class="summary-value text-mono" id="suc-amt" style="color:var(--color-success);font-size:18px;font-weight:700;">—</span></div>
+              <div class="summary-row"><span class="summary-label">Referencia</span><span class="summary-value text-mono" id="suc-ref" style="font-size:var(--font-small);">—</span></div>
+            </div>
+            <div style="display:flex;gap:var(--space-sm);justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-outline" id="btn-new-pay">Nuevo pago</button>
+              <button class="btn btn-primary" onclick="location.href='dashboard.html'">Ir al inicio</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="card" style="margin-top:var(--space-xl);">
+          <div class="card-header"><h2 class="card-title">Pagos recientes</h2></div>
+          <div id="pay-hist"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" aria-label="Navegación inferior">
+  <ul class="bottom-nav-list">
+    <li><a href="dashboard.html" class="bottom-nav-item"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></a></li>
+    <li><a href="historial.html" class="bottom-nav-item"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Historial</span></a></li>
+    <li><a href="transferencias.html" class="bottom-nav-item"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Transferir</span></a></li>
+    <li><a href="pagos.html" class="bottom-nav-item active" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Pagos</span></a></li>
+  </ul>
+</nav>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function(){
+  const session = AUTH.requireAuth();
+  if (!session) return;
+  renderUserInfo(session);
+
+  const ICONS = {
+    electricity:'<polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    water:      '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+    phone:      '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.1 6.1l1.08-.9a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    tv:         '<rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/>',
+    government: '<line x1="3" y1="22" x2="21" y2="22"/><polygon points="12 2 20 7 4 7"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/>',
+    entertainment:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+    gas:        '<path d="M3 22V12c0-6 3-10 9-10s9 4 9 10v10"/><path d="M8 22v-5h8v5"/>',
+  };
+
+  let selected = null;
+  let payRef   = '';
+
+  function goStep(n) {
+    document.querySelectorAll('.pay-step').forEach((el,i) => {
+      el.classList.toggle('active', i+1 === n);
+    });
+    document.querySelectorAll('.step-item').forEach((el,i) => {
+      el.classList.remove('active','done');
+      if (i+1 === n) el.classList.add('active');
+      if (i+1 < n)  el.classList.add('done');
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  /* ── Biller grid ─── */
+  function renderGrid(filter=''){
+    const g = document.getElementById('biller-grid');
+    g.innerHTML = '';
+    const list = MOCK_BILLERS.filter(b=>
+      !filter || b.name.toLowerCase().includes(filter) ||
+      (BILLER_CATEGORIES[b.category]?.label||'').toLowerCase().includes(filter));
+    list.forEach(b=>{
+      const btn = document.createElement('button');
+      btn.type='button';
+      btn.className='biller-card'+(selected?.id===b.id?' selected':'');
+      btn.setAttribute('role','option');
+      btn.setAttribute('aria-selected',selected?.id===b.id?'true':'false');
+      btn.innerHTML=`<div class="biller-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.category]||''}</svg></div><div class="biller-name">${b.name}</div><div class="biller-cat">${BILLER_CATEGORIES[b.category]?.label||b.category}</div>`;
+      btn.addEventListener('click',()=>{
+        selected=b;
+        document.getElementById('btn-b1').disabled=false;
+        renderGrid(filter);
+      });
+      g.appendChild(btn);
+    });
+    if(!list.length) g.innerHTML='<p style="grid-column:1/-1;text-align:center;color:var(--color-text-muted);font-size:var(--font-caption);padding:20px;">Sin resultados.</p>';
+  }
+  renderGrid();
+
+  document.getElementById('biller-search').addEventListener('input', e=>renderGrid(e.target.value.toLowerCase().trim()));
+
+  /* ── Step 1 → 2 ─── */
+  document.getElementById('btn-b1').addEventListener('click',()=>{
+    if(!selected) return;
+    document.getElementById('s2-title').textContent = 'Pagar — '+selected.name;
+    document.getElementById('s2-desc').textContent  = selected.description;
+
+    const sel = document.getElementById('debit-account');
+    sel.innerHTML='';
+    (MOCK_ACCOUNTS[session.userId]||[]).filter(a=>a.type!=='credit').forEach(a=>{
+      const o=document.createElement('option');
+      o.value=a.id; o.textContent=`${a.label} ${a.number}`; sel.appendChild(o);
+    });
+    updateHint();
+
+    const df = document.getElementById('dyn-fields');
+    df.innerHTML='';
+    selected.fields.forEach(f=>{
+      df.innerHTML+=`<div class="form-group"><label class="form-label" for="f-${f.key}">${f.label}</label><input class="form-control" type="text" id="f-${f.key}" placeholder="${f.placeholder}" required><span class="form-error" role="alert"></span></div>`;
+    });
+    goStep(2);
+  });
+
+  function updateHint(){
+    const v=document.getElementById('debit-account').value;
+    const a=(MOCK_ACCOUNTS[session.userId]||[]).find(x=>x.id===v);
+    if(a) document.getElementById('acc-hint').textContent='Saldo disponible: '+fmtCurrency(a.available??a.balance);
+  }
+  document.getElementById('debit-account').addEventListener('change',updateHint);
+
+  document.getElementById('btn-s2-back').addEventListener('click',()=>goStep(1));
+
+  /* ── Step 2 → 3 ─── */
+  document.getElementById('btn-s2-next').addEventListener('click',()=>{
+    let ok=true;
+    selected.fields.forEach(f=>{
+      const inp=document.getElementById('f-'+f.key);
+      const grp=inp.closest('.form-group');
+      const err=grp.querySelector('.form-error');
+      if(!inp.value.trim()){ grp.classList.add('has-error'); err.textContent='Requerido'; ok=false; }
+      else { grp.classList.remove('has-error'); err.textContent=''; }
+    });
+    const amt=parseFloat(document.getElementById('pay-amount').value);
+    const amtGrp=document.getElementById('grp-amt');
+    const amtErr=document.getElementById('amt-err');
+    const accId=document.getElementById('debit-account').value;
+    const acc=(MOCK_ACCOUNTS[session.userId]||[]).find(a=>a.id===accId);
+    if(!amt||amt<=0){ amtGrp.classList.add('has-error'); amtErr.textContent='Monto inválido'; ok=false; }
+    else if(acc&&amt>(acc.available??acc.balance)){ amtGrp.classList.add('has-error'); amtErr.textContent='Fondos insuficientes'; ok=false; }
+    else { amtGrp.classList.remove('has-error'); amtErr.textContent=''; }
+    if(!ok) return;
+
+    payRef='PAY-'+Date.now();
+    const fieldVal=selected.fields.map(f=>document.getElementById('f-'+f.key).value).join(' / ');
+    document.getElementById('cf-biller').textContent = selected.name;
+    document.getElementById('cf-acc').textContent    = acc?`${acc.label} ${acc.number}`:'';
+    document.getElementById('cf-field').textContent  = fieldVal;
+    document.getElementById('cf-amt').textContent    = fmtCurrency(amt);
+    document.getElementById('cf-date').textContent   = new Date().toLocaleString('es-GT');
+    document.getElementById('cf-ref').textContent    = payRef;
+    goStep(3);
+  });
+
+  document.getElementById('btn-s3-back').addEventListener('click',()=>goStep(2));
+
+  /* ── Step 3 → 4 ─── */
+  document.getElementById('btn-s3-pay').addEventListener('click',()=>{
+    goStep(4);
+    document.getElementById('pay-loading').style.display='flex';
+    document.getElementById('pay-success').style.display='none';
+    setTimeout(()=>{
+      document.getElementById('pay-loading').style.display='none';
+      document.getElementById('pay-success').style.display='block';
+      const amt=parseFloat(document.getElementById('pay-amount').value);
+      document.getElementById('suc-biller').textContent = selected.name;
+      document.getElementById('suc-amt').textContent    = fmtCurrency(amt);
+      document.getElementById('suc-ref').textContent    = payRef;
+      const accId=document.getElementById('debit-account').value;
+      const acc=(MOCK_ACCOUNTS[session.userId]||[]).find(a=>a.id===accId);
+      if(acc){ acc.balance-=amt; acc.available=(acc.available||acc.balance)-amt; }
+      showToast('Pago procesado correctamente','success');
+    },2000);
+  });
+
+  document.getElementById('btn-new-pay').addEventListener('click',()=>{
+    selected=null;
+    document.getElementById('btn-b1').disabled=true;
+    document.getElementById('pay-amount').value='';
+    renderGrid();
+    goStep(1);
+  });
+
+  /* ── Payment history ─── */
+  const hist=MOCK_PAYMENT_HISTORY[session.userId]||[];
+  const hl=document.getElementById('pay-hist');
+  if(!hist.length){
+    hl.innerHTML='<p style="padding:var(--space-md);color:var(--color-text-muted);font-size:var(--font-caption);">Sin pagos recientes.</p>';
+  } else {
+    hist.forEach(p=>{
+      const r=document.createElement('div');
+      r.className='pay-hist-row';
+      r.innerHTML=`<div style="flex:1;"><div style="font-size:var(--font-caption);font-weight:600;">${p.biller}</div><div style="font-size:10px;color:var(--color-text-muted);font-family:var(--font-mono);">${p.reference}</div></div><div style="font-size:var(--font-small);color:var(--color-text-muted);width:90px;">${fmtDate(p.date)}</div><div style="font-size:var(--font-caption);font-weight:600;font-family:var(--font-mono);color:var(--color-error);text-align:right;width:110px;">− ${fmtCurrency(p.amount)}</div>`;
+      hl.appendChild(r);
+    });
+  }
+})();
+</script>
+</body>
+</html>
