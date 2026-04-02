@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BancoDigital — Panel principal. Consulte sus cuentas, saldos y movimientos.">
+  <title>Inicio | BancoDigital</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <style>
+    /* Sidebar icons inline SVG wrappers */
+    .nav-icon svg { width:16px; height:16px; }
+
+    /* Balance panel internals */
+    .bp-label { font-size:11px; color:rgba(255,255,255,0.55); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:4px; }
+    .bp-amount { font-size:clamp(26px,4vw,34px); font-weight:700; color:#fff; letter-spacing:-1px; font-family:var(--font-mono); }
+    .bp-sub    { font-size:var(--font-caption); color:rgba(255,255,255,0.55); margin-top:4px; }
+
+    /* Account card internals */
+    .ac-type   { font-size:var(--font-small); font-weight:var(--weight-semibold); text-transform:uppercase; letter-spacing:0.06em; color:var(--color-text-muted); margin-bottom:4px; }
+    .ac-number { font-size:var(--font-small); color:var(--color-text-muted); font-family:var(--font-mono); }
+    .ac-label  { font-size:var(--font-caption); color:var(--color-text-secondary); margin-bottom:2px; }
+    .ac-amount { font-size:20px; font-weight:700; color:var(--color-text-primary); font-family:var(--font-mono); letter-spacing:-0.5px; }
+
+    /* Contrast row */
+    .contrast-row { display:flex; align-items:center; justify-content:space-between; padding:8px var(--space-sm); color:rgba(255,255,255,0.55); font-size:var(--font-caption); border-radius:var(--radius-md); }
+
+    /* Transaction card */
+    .tx-card { background:var(--color-surface); border:1px solid var(--color-border-light); border-radius:var(--radius-lg); overflow:hidden; }
+
+    /* Sidebar nav section */
+    .nav-section { padding:var(--space-md) var(--space-sm) 4px; }
+    .nav-section-label { font-size:var(--font-small); font-weight:600; color:rgba(255,255,255,0.3); text-transform:uppercase; letter-spacing:0.09em; padding:0 12px; margin-bottom:4px; }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">BD</div>
+      <span class="sidebar-logo-name">BancoDigital</span>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+
+      <a href="dashboard.html" class="nav-item active" role="menuitem" aria-current="page">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </span>
+        Inicio
+      </a>
+      <a href="historial.html" class="nav-item" role="menuitem">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span>
+        Historial
+      </a>
+      <a href="transferencias.html" class="nav-item" role="menuitem">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </span>
+        Transferencias
+      </a>
+      <a href="tarjetas.html" class="nav-item" role="menuitem">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </span>
+        Tarjetas
+      </a>
+      <a href="pagos.html" class="nav-item" role="menuitem">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
+        Pagos
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="contrast-row">
+        <span>Alto contraste</span>
+        <label class="toggle-switch" aria-label="Activar modo alto contraste">
+          <input type="checkbox" id="contrast-toggle" role="switch">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <a href="#" class="nav-item" data-action="logout" style="margin-top:4px;">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </span>
+        Cerrar sesión
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <nav aria-label="Ubicación actual" class="page-breadcrumb">
+          <a href="dashboard.html">BancoDigital</a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">Inicio</span>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="showToast('Sin notificaciones pendientes','info')" aria-label="Notificaciones">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <div class="user-chip" id="user-chip" onclick="showToast('Gestión de perfil próximamente','info')" tabindex="0" role="button" aria-label="Menú de usuario">
+          <div class="avatar" id="user-avatar">CR</div>
+          <span class="user-chip-name" id="user-name">Carlos R.</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page" tabindex="-1">
+
+      <div class="page-header">
+        <h1 class="page-title" id="greeting">Buenos días, Carlos</h1>
+        <p class="page-breadcrumb" style="margin-top:4px;" id="last-login">Último acceso: —</p>
+      </div>
+
+      <!-- Balance Panel -->
+      <div class="balance-panel" aria-label="Resumen de saldo total">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:var(--space-lg);">
+          <div>
+            <div class="bp-label">Saldo total consolidado</div>
+            <div class="bp-amount" id="total-balance">GTQ 0.00</div>
+            <div class="bp-sub" id="balance-date">—</div>
+          </div>
+          <div style="display:flex;gap:var(--space-md);">
+            <a href="transferencias.html" class="btn btn-outline"
+              style="border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.9);font-size:var(--font-caption);">
+              Nueva transferencia
+            </a>
+            <a href="historial.html" class="btn btn-ghost"
+              style="color:rgba(255,255,255,0.65);font-size:var(--font-caption);">
+              Ver movimientos
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Tiles -->
+      <div class="grid grid-3 section" aria-label="Indicadores de la cuenta">
+        <div class="stat-tile">
+          <div class="stat-tile-label">Cuentas activas</div>
+          <div class="stat-tile-value" id="st-accounts">—</div>
+          <div class="stat-tile-delta">Monetaria, Ahorro, Crédito</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-label">Último movimiento</div>
+          <div class="stat-tile-value" id="st-last-tx">—</div>
+          <div class="stat-tile-delta" id="st-last-tx-date">—</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-label">Crédito disponible</div>
+          <div class="stat-tile-value" id="st-credit">—</div>
+          <div class="stat-tile-delta">Tarjeta de crédito</div>
+        </div>
+      </div>
+
+      <!-- Accounts -->
+      <section class="section" aria-labelledby="accounts-title">
+        <div class="section-header">
+          <h2 class="section-title" id="accounts-title">Mis cuentas</h2>
+          <a href="historial.html" class="btn btn-ghost btn-sm">Ver historial</a>
+        </div>
+        <div class="accounts-grid" id="accounts-grid" role="list"></div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="section" aria-labelledby="actions-title">
+        <h2 class="section-title" id="actions-title" style="margin-bottom:var(--space-md);">Operaciones</h2>
+        <div class="quick-actions" role="list">
+          <a href="transferencias.html" class="quick-action-btn" role="listitem">
+            <div class="quick-action-icon">
+              <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </div>
+            <span>Transferir</span>
+          </a>
+          <a href="pagos.html" class="quick-action-btn" role="listitem">
+            <div class="quick-action-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <span>Pagar</span>
+          </a>
+          <a href="historial.html" class="quick-action-btn" role="listitem">
+            <div class="quick-action-icon">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <span>Historial</span>
+          </a>
+          <a href="tarjetas.html" class="quick-action-btn" role="listitem">
+            <div class="quick-action-icon">
+              <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <span>Tarjetas</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Recent Transactions -->
+      <section class="section" aria-labelledby="recent-title">
+        <div class="section-header">
+          <h2 class="section-title" id="recent-title">Últimos movimientos</h2>
+          <a href="historial.html" class="btn btn-ghost btn-sm">Ver todos</a>
+        </div>
+        <div class="tx-card">
+          <div class="transaction-list" id="recent-transactions" role="list" aria-label="Movimientos recientes"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav" aria-label="Navegación inferior">
+  <ul class="bottom-nav-list">
+    <li>
+      <a href="dashboard.html" class="bottom-nav-item active" aria-current="page">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Inicio</span>
+      </a>
+    </li>
+    <li>
+      <a href="historial.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Historial</span>
+      </a>
+    </li>
+    <li>
+      <a href="transferencias.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span>Transferir</span>
+      </a>
+    </li>
+    <li>
+      <a href="#" class="bottom-nav-item" onclick="showToast('Perfil próximamente','info');return false;">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Perfil</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function(){
+  const session = AUTH.requireAuth();
+  if (!session) return;
+
+  renderUserInfo(session);
+
+  // Greeting
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Buenos días' : h < 18 ? 'Buenas tardes' : 'Buenas noches';
+  const firstName = session.name.split(' ')[0];
+  document.getElementById('greeting').textContent = `${g}, ${firstName}`;
+  document.getElementById('last-login').textContent =
+    'Último acceso: ' + new Date().toLocaleDateString('es-GT',
+      { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  document.getElementById('balance-date').textContent =
+    'Consultado: ' + new Date().toLocaleDateString('es-GT',
+      { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+  const accounts = MOCK_ACCOUNTS[session.userId] || [];
+
+  // Total balance animated
+  const total = getTotalBalance(session.userId);
+  animateCounter(document.getElementById('total-balance'), total, 900, 'GTQ ');
+
+  // Stat tiles
+  document.getElementById('st-accounts').textContent = accounts.length;
+  const lastTx = (MOCK_TRANSACTIONS['ACC001'] || [])[0];
+  if (lastTx) {
+    document.getElementById('st-last-tx').textContent = (lastTx.type === 'debit' ? '- ' : '+ ') + fmtCurrency(lastTx.amount).replace('GTQ ','Q ');
+    document.getElementById('st-last-tx-date').textContent = fmtDate(lastTx.date);
+  }
+  const creditAcc = accounts.find(a => a.type === 'credit');
+  if (creditAcc) {
+    document.getElementById('st-credit').textContent = 'Q ' + ((creditAcc.available||0).toLocaleString('es-GT',{minimumFractionDigits:2}));
+  }
+
+  // Account cards
+  const accTypeLabels = { checking:'Cuenta Monetaria', savings:'Cuenta de Ahorro', credit:'Tarjeta de Crédito' };
+  const accTypeClass  = { checking:'', savings:'savings', credit:'credit' };
+
+  accounts.forEach(acc => {
+    const card = document.createElement('div');
+    card.className = `account-card ${accTypeClass[acc.type]}`;
+    card.setAttribute('role', 'listitem');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', `${acc.label}: ${fmtCurrency(acc.balance)}`);
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-sm);">
+        <div class="ac-type">${accTypeLabels[acc.type] || acc.type}</div>
+        <div class="ac-number">${acc.number}</div>
+      </div>
+      <div class="ac-label">${acc.type === 'credit' ? 'Saldo pendiente' : 'Saldo disponible'}</div>
+      <div class="ac-amount">${fmtCurrency(Math.abs(acc.balance))}</div>
+      ${acc.type === 'credit' ? `<div style="font-size:var(--font-small);color:var(--color-text-muted);margin-top:4px;">Límite total: ${fmtCurrency(acc.limit||0)}</div>` : ''}
+    `;
+    card.addEventListener('click', () => window.location.href = 'historial.html');
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') window.location.href = 'historial.html'; });
+    document.getElementById('accounts-grid').appendChild(card);
+  });
+
+  // Recent transactions
+  const txs = (MOCK_TRANSACTIONS['ACC001'] || []).slice(0, 5);
+  const list = document.getElementById('recent-transactions');
+  txs.forEach(tx => {
+    const cat = CATEGORIES[tx.category] || { label: 'Otro' };
+    const item = document.createElement('div');
+    item.className = 'transaction-item';
+    item.setAttribute('role', 'listitem');
+    item.setAttribute('tabindex', '0');
+    item.innerHTML = `
+      <div class="tx-type-dot ${tx.type}"></div>
+      <div class="transaction-info">
+        <div class="transaction-desc">${tx.desc}</div>
+        <div class="transaction-meta">
+          <span>${fmtDateRelative(tx.date)}</span>
+          <span>·</span>
+          <span>${cat.label}</span>
+        </div>
+      </div>
+      <div class="transaction-amount ${tx.type === 'credit' ? 'amount-positive' : 'amount-negative'}">
+        ${tx.type === 'credit' ? '+' : '-'} ${fmtCurrency(tx.amount)}
+      </div>
+    `;
+    item.addEventListener('click', () => window.location.href = 'historial.html');
+    item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') window.location.href = 'historial.html'; });
+    list.appendChild(item);
+  });
+})();
+</script>
+</body>
+</html>
