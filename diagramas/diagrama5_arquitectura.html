@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Diagrama 5 — Arquitectura Técnica del Prototipo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#1a1a2e;padding:24px;min-width:980px}
+h1{color:#fff;font-size:18px;font-weight:700;margin-bottom:4px;text-align:center}
+.meta{color:#8892a4;font-size:11px;text-align:center;margin-bottom:20px}
+.diagram{background:#f5f7fa;border-radius:12px;padding:32px;display:flex;flex-direction:column;align-items:center;gap:0}
+/* Layer containers */
+.layer{border-radius:10px;padding:20px;width:860px;position:relative}
+.layer-title{font-size:13px;font-weight:700;letter-spacing:.5px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.layer-badge{font-size:10px;font-weight:600;padding:3px 10px;border-radius:12px;color:#fff}
+.l1{background:#e8f1ff;border:2px solid #0066cc}
+.l1 .layer-title{color:#0033a0}.l1 .layer-badge{background:#0066cc}
+.l2{background:#fff8e8;border:2px solid #f59e0b}
+.l2 .layer-title{color:#92400e}.l2 .layer-badge{background:#f59e0b}
+.l3{background:#e8f5e9;border:2px solid #28a745}
+.l3 .layer-title{color:#14532d}.l3 .layer-badge{background:#28a745}
+/* cards inside layer */
+.cards{display:flex;gap:16px;justify-content:space-around}
+.card{background:#fff;border-radius:8px;padding:14px 16px;flex:1;min-width:200px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.card-title{font-size:11px;font-weight:700;color:#1a1a2e;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid}
+.l1 .card-title{border-color:#0066cc;color:#0066cc}
+.l2 .card-title{border-color:#f59e0b;color:#b45309}
+.l3 .card-title{border-color:#28a745;color:#15803d}
+.card ul{list-style:none;padding:0}
+.card ul li{font-size:10px;color:#374151;padding:2px 0;display:flex;align-items:flex-start;gap:4px;line-height:1.4}
+.card ul li::before{content:"•";font-weight:700;flex-shrink:0}
+.l1 .card ul li::before{color:#0066cc}
+.l2 .card ul li::before{color:#f59e0b}
+.l3 .card ul li::before{color:#28a745}
+/* arrows between layers */
+.interlayer{display:flex;flex-direction:column;align-items:center;width:860px;padding:10px 0;gap:4px}
+.arrow-line{display:flex;align-items:center;gap:8px}
+.arrow-pipe{display:flex;flex-direction:column;align-items:center;gap:2px}
+.a-bar{width:2px;background:#94a3b8}
+.a-head{font-size:18px;color:#475569;line-height:1}
+.a-label{font-size:9.5px;font-weight:600;color:#fff;padding:3px 10px;border-radius:10px;white-space:nowrap}
+.arr-row{display:flex;justify-content:space-around;width:860px;padding:2px 0}
+/* integration table */
+.int-table{border-collapse:collapse;font-size:9.5px;width:860px;margin-top:20px;border-radius:8px;overflow:hidden}
+.int-table th{background:#1a1a2e;color:#fff;padding:7px 12px;text-align:left;font-weight:600}
+.int-table td{padding:7px 12px;border:1px solid #e2e8f0;color:#374151}
+.int-table tr:nth-child(even) td{background:#f8fafc}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;padding:10px 14px;background:#fff;border-radius:8px;width:860px;border:1px solid #e2e8f0}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:#374151}
+</style>
+</head>
+<body>
+<h1>Diagrama 5 — Arquitectura Técnica del Prototipo Bancario</h1>
+<p class="meta">PRD sección 10.2 · Tres capas · Figma + Mock Data + Validación · GitHub Pages</p>
+
+<div class="diagram">
+
+  <!-- LAYER 1: PRESENTATION -->
+  <div class="layer l1">
+    <div class="layer-title">
+      <span class="layer-badge">CAPA 1</span>
+      CAPA DE PRESENTACIÓN
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">Figma / Prototipo</div>
+        <ul>
+          <li>Prototipos alta fidelidad</li>
+          <li>Wireframes de baja fidelidad</li>
+          <li>Flujos de usuario (User Flows)</li>
+          <li>Componentes interactivos</li>
+          <li>Especificaciones de diseño</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Design System</div>
+        <ul>
+          <li>Tokens CSS (variables)</li>
+          <li>Paleta: #0066CC (primario)</li>
+          <li>Tipografía Inter (Inter font)</li>
+          <li>Espaciado: xs-sm-md-lg-xl</li>
+          <li>design-system.css</li>
+          <li>components.css</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Assets / Recursos</div>
+        <ul>
+          <li>Iconos SVG inline</li>
+          <li>Fuente Inter (Google Fonts)</li>
+          <li>Imágenes placeholder mock</li>
+          <li>Animaciones CSS (keyframes)</li>
+          <li>Skeleton screen styles</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARROWS L1 → L2 -->
+  <div class="interlayer">
+    <div class="arr-row">
+      <div class="arrow-pipe">
+        <div class="a-bar" style="height:12px"></div>
+        <span class="a-head">↓</span>
+        <span class="a-label" style="background:#0066cc">Variables CSS / Tokens</span>
+      </div>
+      <div class="arrow-pipe">
+        <div class="a-bar" style="height:12px"></div>
+        <span class="a-head">↓</span>
+        <span class="a-label" style="background:#0066cc">Especificaciones diseño → HTML/CSS</span>
+      </div>
+      <div class="arrow-pipe">
+        <div class="a-bar" style="height:12px"></div>
+        <span class="a-head">↑</span>
+        <span class="a-label" style="background:#6366f1">JSON → render DOM</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 2: MOCK DATA -->
+  <div class="layer l2">
+    <div class="layer-title">
+      <span class="layer-badge">CAPA 2</span>
+      CAPA DE DATOS MOCK
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">JSON Templates</div>
+        <ul>
+          <li>MOCK_USERS (credenciales)</li>
+          <li>MOCK_ACCOUNTS (cuentas)</li>
+          <li>MOCK_TRANSACTIONS (historial)</li>
+          <li>MOCK_RECIPIENTS (beneficiarios)</li>
+          <li>Archivo: js/data.js</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Mock API / Lógica</div>
+        <ul>
+          <li>AUTH.login() — autenticación</li>
+          <li>AUTH.logout() — cierre sesión</li>
+          <li>AUTH.requireAuth() — guards</li>
+          <li>validateStep() — validaciones</li>
+          <li>processTransfer() — transacción</li>
+          <li>updateMockBalance() — estado</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">State Simulator</div>
+        <ul>
+          <li>sessionStorage (sesión activa)</li>
+          <li>Timer 15 min (inactividad)</li>
+          <li>Estado UI (pasos wizard)</li>
+          <li>Balance updates en memoria</li>
+          <li>Toast notifications</li>
+          <li>Error state management</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARROWS L2 → L3 -->
+  <div class="interlayer">
+    <div class="arr-row">
+      <div class="arrow-pipe">
+        <div class="a-bar" style="height:12px"></div>
+        <span class="a-head">↓</span>
+        <span class="a-label" style="background:#f59e0b;color:#1a1a2e">Eventos DOM (clics, navegación)</span>
+      </div>
+      <div class="arrow-pipe">
+        <div class="a-bar" style="height:12px"></div>
+        <span class="a-head">↓</span>
+        <span class="a-label" style="background:#f59e0b;color:#1a1a2e">Grabaciones de sesión / métricas</span>
+      </div>
+      <div class="arrow-pipe">
+        <div class="a-bar" style="height:12px"></div>
+        <span class="a-head">↑</span>
+        <span class="a-label" style="background:#28a745">Hallazgos → iteración de diseño</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 3: VALIDATION -->
+  <div class="layer l3">
+    <div class="layer-title">
+      <span class="layer-badge">CAPA 3</span>
+      CAPA DE VALIDACIÓN
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">Maze</div>
+        <ul>
+          <li>Tests de usabilidad remotos</li>
+          <li>Task success rate</li>
+          <li>NPS post-tarea</li>
+          <li>Click maps interactivos</li>
+          <li>Misclick rate por pantalla</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Hotjar</div>
+        <ul>
+          <li>Heatmaps de interacción</li>
+          <li>Grabaciones de sesión</li>
+          <li>Embudos de conversión</li>
+          <li>Funnels de abandono</li>
+          <li>Feedback polls</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Postman / GitHub Pages</div>
+        <ul>
+          <li>Validación flujos mock</li>
+          <li>Contratos de API simulados</li>
+          <li>Endpoints documentados</li>
+          <li>Despliegue en GitHub Pages</li>
+          <li>URL pública para testing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Integration table -->
+  <table class="int-table">
+    <tr>
+      <th>Origen</th>
+      <th>Destino</th>
+      <th>Tipo de integración</th>
+      <th>Descripción</th>
+    </tr>
+    <tr><td>Presentación</td><td>Datos Mock</td><td>Llamadas JS sincrónicas</td><td>Funciones AUTH.*, MOCK_DATA leídas desde data.js</td></tr>
+    <tr><td>Datos Mock</td><td>Presentación</td><td>Render DOM</td><td>JSON objects → innerHTML / textContent</td></tr>
+    <tr><td>Presentación</td><td>Validación</td><td>Script inyectado (SDK)</td><td>Maze SDK e Hotjar tag en &lt;head&gt;</td></tr>
+    <tr><td>Datos Mock</td><td>Validación</td><td>Eventos del navegador</td><td>Clics, scroll, navegación capturados automáticamente</td></tr>
+    <tr><td>Validación</td><td>Presentación</td><td>Cualitativo</td><td>Hallazgos usabilidad impulsan iteración de diseño</td></tr>
+  </table>
+
+  <div class="legend">
+    <div class="li"><div style="width:12px;height:12px;background:#e8f1ff;border:2px solid #0066cc;border-radius:3px"></div>Capa Presentación</div>
+    <div class="li"><div style="width:12px;height:12px;background:#fff8e8;border:2px solid #f59e0b;border-radius:3px"></div>Capa Datos Mock</div>
+    <div class="li"><div style="width:12px;height:12px;background:#e8f5e9;border:2px solid #28a745;border-radius:3px"></div>Capa Validación</div>
+    <div class="li"><span style="font-size:14px">↓</span>Flujo descendente (especificaciones / eventos)</div>
+    <div class="li"><span style="font-size:14px">↑</span>Flujo ascendente (datos / feedback)</div>
+    <div class="li" style="margin-left:auto;color:#9ca3af;font-size:9px">PRD §10.2 · Figma + HTML/CSS/JS + Maze + Hotjar · GitHub Pages</div>
+  </div>
+</div>
+</body>
+</html>
