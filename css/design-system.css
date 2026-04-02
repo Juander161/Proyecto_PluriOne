@@ -1,0 +1,232 @@
+/* ============================================================
+   BANCO DIGITAL — Design System (Formal Corporate Edition)
+   PRD Section 9.1 — Colors, Typography, Spacing
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ── Design Tokens ────────────────────────────────────────── */
+:root {
+  /* Core palette — formal banking blue */
+  --color-primary:        #003087;
+  --color-primary-dark:   #00205C;
+  --color-primary-light:  #0047B8;
+  --color-primary-subtle: #EBF0FA;
+  --color-secondary:      #1C2B4A;
+
+  /* Semantic colors (muted, professional) */
+  --color-success:        #1A7A3C;
+  --color-success-bg:     #EAF5EE;
+  --color-success-border: #B7DECA;
+  --color-warning:        #8A6200;
+  --color-warning-bg:     #FEF6E0;
+  --color-warning-border: #F6DFA0;
+  --color-error:          #B91C1C;
+  --color-error-bg:       #FEF2F2;
+  --color-error-border:   #FECACA;
+  --color-info:           #0553A4;
+  --color-info-bg:        #EFF6FF;
+
+  /* Neutrals — very clean */
+  --color-bg:             #F4F6F9;
+  --color-surface:        #FFFFFF;
+  --color-surface-2:      #F8F9FB;
+  --color-surface-3:      #EFF1F5;
+  --color-border:         #D1D5DB;
+  --color-border-light:   #E5E7EB;
+  --color-divider:        #E9EBF0;
+
+  /* Text */
+  --color-text-primary:   #0F1C35;
+  --color-text-secondary: #4B5768;
+  --color-text-muted:     #8A93A2;
+  --color-text-inverse:   #FFFFFF;
+  --color-text-link:      #003087;
+
+  /* Sidebar */
+  --sidebar-bg:           #0F1C35;
+  --sidebar-hover:        rgba(255,255,255,0.06);
+  --sidebar-active:       rgba(255,255,255,0.10);
+  --sidebar-border:       rgba(255,255,255,0.08);
+  --sidebar-text:         rgba(255,255,255,0.65);
+  --sidebar-text-active:  #FFFFFF;
+
+  /* Shadows — subtle */
+  --shadow-xs: 0 1px 2px rgba(15,28,53,0.06);
+  --shadow-sm: 0 1px 4px rgba(15,28,53,0.08), 0 1px 2px rgba(15,28,53,0.04);
+  --shadow-md: 0 4px 12px rgba(15,28,53,0.10), 0 2px 4px rgba(15,28,53,0.06);
+  --shadow-lg: 0 8px 24px rgba(15,28,53,0.12), 0 4px 8px rgba(15,28,53,0.06);
+  --shadow-inset: inset 0 1px 3px rgba(15,28,53,0.08);
+
+  /* Typography */
+  --font-family:    'Inter', system-ui, -apple-system, sans-serif;
+  --font-h1:        clamp(20px, 3.5vw, 26px);
+  --font-h2:        clamp(17px, 2.5vw, 20px);
+  --font-h3:        clamp(15px, 2vw, 17px);
+  --font-body:      15px;
+  --font-caption:   13px;
+  --font-small:     11px;
+  --font-mono:      'SF Mono', 'Fira Code', 'Courier New', monospace;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --line-height-tight:  1.3;
+  --line-height-normal: 1.55;
+
+  /* Spacing */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+  --space-xxl: 48px;
+
+  /* Radii — conservative */
+  --radius-xs:   2px;
+  --radius-sm:   4px;
+  --radius-md:   6px;
+  --radius-lg:   8px;
+  --radius-xl:   12px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast:   120ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow:   320ms ease;
+
+  /* Z-Index */
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-overlay:  300;
+  --z-modal:    400;
+  --z-toast:    500;
+}
+
+/* ── High Contrast Mode ───────────────────────────────────── */
+body.high-contrast {
+  --color-primary:        #1A56FF;
+  --color-bg:             #000000;
+  --color-surface:        #0A0A0A;
+  --color-surface-2:      #111111;
+  --color-surface-3:      #1A1A1A;
+  --color-border:         #FFFFFF;
+  --color-border-light:   #CCCCCC;
+  --color-divider:        #555555;
+  --color-text-primary:   #FFFFFF;
+  --color-text-secondary: #E0E0E0;
+  --color-text-muted:     #AAAAAA;
+  --sidebar-bg:           #000000;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+/* ── Base Reset ───────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Typography ───────────────────────────────────────────── */
+h1 { font-size: var(--font-h1); font-weight: var(--weight-semibold); line-height: var(--line-height-tight); letter-spacing: -0.3px; }
+h2 { font-size: var(--font-h2); font-weight: var(--weight-semibold); line-height: var(--line-height-tight); }
+h3 { font-size: var(--font-h3); font-weight: var(--weight-semibold); }
+p  { line-height: var(--line-height-normal); }
+
+a {
+  color: var(--color-text-link);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+a:hover { text-decoration: underline; }
+
+img, svg { display: block; max-width: 100%; }
+ul, ol { list-style: none; }
+
+/* ── Focus Visible ────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Selection ────────────────────────────────────────────── */
+::selection {
+  background-color: rgba(0,48,135,0.15);
+  color: var(--color-text-primary);
+}
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-surface-2); }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+/* ── Utilities ────────────────────────────────────────────── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+}
+.text-primary    { color: var(--color-primary); }
+.text-success    { color: var(--color-success); }
+.text-error      { color: var(--color-error); }
+.text-muted      { color: var(--color-text-muted); }
+.text-secondary  { color: var(--color-text-secondary); }
+.text-mono       { font-family: var(--font-mono); }
+.fw-medium       { font-weight: var(--weight-medium); }
+.fw-semibold     { font-weight: var(--weight-semibold); }
+.fw-bold         { font-weight: var(--weight-bold); }
+.font-caption    { font-size: var(--font-caption); }
+.font-small      { font-size: var(--font-small); }
+
+/* ── Keyframes ────────────────────────────────────────────── */
+@keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp  { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideDown{ from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin     { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ripple   { to { transform: scale(4); opacity: 0; } }
+
+/* ── Toast Container ──────────────────────────────────────── */
+#toast-container {
+  position: fixed;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  pointer-events: none;
+  min-width: 300px;
+}
+
+@media (max-width: 768px) {
+  #toast-container {
+    top: auto;
+    bottom: calc(65px + var(--space-sm));
+    right: var(--space-sm);
+    left: var(--space-sm);
+    min-width: 0;
+  }
+}
